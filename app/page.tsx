@@ -173,17 +173,19 @@ export default function Home() {
 
   const updateFromSpeech = useCallback((spoken: string) => {
     setRecognizedText(spoken);
-    let bestIndex = currentIndex;
-    let bestScore = 0;
-    for (let index = currentIndex; index < Math.min(segments.length, currentIndex + 4); index += 1) {
-      const score = matchScore(spoken, segments[index]);
-      if (score > bestScore) {
-        bestScore = score;
-        bestIndex = index;
+    setCurrentIndex((activeIndex) => {
+      let bestIndex = activeIndex;
+      let bestScore = 0;
+      for (let index = activeIndex; index < Math.min(segments.length, activeIndex + 4); index += 1) {
+        const score = matchScore(spoken, segments[index]);
+        if (score > bestScore) {
+          bestScore = score;
+          bestIndex = index;
+        }
       }
-    }
-    if (bestScore >= 0.34 && bestIndex >= currentIndex) setCurrentIndex(bestIndex);
-  }, [currentIndex, segments]);
+      return bestScore >= 0.34 && bestIndex >= activeIndex ? bestIndex : activeIndex;
+    });
+  }, [segments]);
 
   const stopListening = useCallback(() => {
     recognitionRef.current?.stop();
@@ -250,19 +252,26 @@ export default function Home() {
     }
     setCountdown(null);
     chunksRef.current = [];
-    const preferredType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
-      ? "video/webm;codecs=vp9,opus"
-      : "video/webm";
-    const recorder = new MediaRecorder(stream, { mimeType: preferredType });
+    const preferredType = [
+      "video/mp4;codecs=h264,aac",
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm",
+    ].find((type) => MediaRecorder.isTypeSupported(type));
+    const recorder = preferredType
+      ? new MediaRecorder(stream, { mimeType: preferredType })
+      : new MediaRecorder(stream);
     recorder.ondataavailable = (event) => {
       if (event.data.size) chunksRef.current.push(event.data);
     };
     recorder.onstop = () => {
-      const blob = new Blob(chunksRef.current, { type: preferredType });
+      const outputType = recorder.mimeType || preferredType || "video/mp4";
+      const blob = new Blob(chunksRef.current, { type: outputType });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `回声提词器-${new Date().toISOString().slice(0, 19)}.webm`;
+      const extension = outputType.includes("mp4") ? "mp4" : "webm";
+      link.download = `回声提词器-${new Date().toISOString().slice(0, 19)}.${extension}`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       setToast("原始镜头视频已保存，不含提词文字");
