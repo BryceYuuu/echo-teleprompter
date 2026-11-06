@@ -38,3 +38,9 @@ yarn-error.log*
 /.wrangler/
 /outputs/
 /work/
+
+# iOS / Xcode
+/ios/build/
+xcuserdata/
+*.xcuserstate
+DerivedData/
