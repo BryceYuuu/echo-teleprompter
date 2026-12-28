@@ -24,3 +24,7 @@
 - [ ] 真机验证摄像头录像 + 语音跟随
 - [ ] Apple Developer 账号、签名、App Store Connect 资料
 - [ ] 隐私政策 / 技术支持网页
+
+## 作者 / Author
+
+Created by **Bryce Yu (野生Bryce)** · [GitHub](https://github.com/BryceYuuu) · [YouTube](https://www.youtube.com/@humanpatch3) · [X](https://x.com/humanpatch_) · [Threads](https://www.threads.com/@bryceyzy) · [Dev.to](https://dev.to/humanpatch)
